@@ -142,7 +142,11 @@ python src/dashboard.py
 ## 🛠️ Teknik Dokümantasyon
 - 📋 **[TEKNOFEST 2027 Şartname Uyum Raporu](docs/SPEC_COMPLIANCE.md)**
 - 🏗️ **[Sistem Mimarisi (SUNGUR D)](docs/architecture.md)**
-- 📐 **[Matematiksel Modeller](docs/MATH_MODELS.md)**
+- 📐 **[Matematiksel Modeller](docs/MATH_MODELS.md)** & **[Hidrodinamik & Güç Hesapları](docs/MATHEMATICS.md)**
+- 🔧 **[Saha Bakım, 2 dk Sızdırmazlık & 3 dk Ön Kontrol](docs/MAINTENANCE.md)**
+- 📄 **[KTR 2027 (≤20 Sayfa) Şablonu](docs/KTR_2027_OUTLINE.md)**
+- 🎥 **[Kabiliyet Gösterimi Videosu (≤5 dk) Protokolü](docs/KABILIYET_VIDEO_PROTOCOL_2027.md)**
+- 🏆 **[Prestij Ödülleri & Alan Jürisi Paketi](docs/PRESTIJ_ODULLERI_2027.md)**
 - 📊 **[Rakip Analizi](docs/COMPETITOR_ANALYSIS.md)**
 
 ---
