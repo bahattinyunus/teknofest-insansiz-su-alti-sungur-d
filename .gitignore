@@ -1,30 +1,35 @@
-# Temporary Files
+# Python caches & virtual environments
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.venv/
+venv/
+.coverage
+htmlcov/
+build/
+dist/
+*.egg-info/
+
+# Logs & temporary outputs
 *.log
-*.txt
-!README.md
+logs/
+tests/test_logs/
+out.txt
+test_res.txt
 output.txt
 tests_fail.txt
 single_test.txt
 tests_mini.txt
 
-# Logs
-tests/test_logs/*.json
-tests/test_logs/*.log
-__pycache__/
-build/
-dist/
-*.egg-info/
-
-# IDEs
+# IDEs & editors
 .vscode/
 .idea/
 *.swp
 *.swo
 
-# Project specific
-logs/
+# Media & raw data
 data/raw/
 *.mp4
 *.avi
-README_UTF8.md
-C:/Users/Bahattin Yunus/.gemini/antigravity/brain/

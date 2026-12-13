@@ -1,0 +1,1060 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>SUNGUR D — TEKNOFEST 2027 İleri Kategori GCS (Madde 7.2.3)</title>
+  <style>
+    :root {
+      --bg-deep: #07111e;
+      --bg-panel: #0d1c2e;
+      --bg-card: #12263f;
+      --border: #1e3a5f;
+      --accent-cyan: #22d3ee;
+      --accent-teal: #14b8a6;
+      --accent-amber: #f59e0b;
+      --accent-red: #ef4444;
+      --accent-green: #22c55e;
+      --text-main: #e2e8f0;
+      --text-muted: #94a3b8;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: "Segoe UI", system-ui, -apple-system, sans-serif;
+      background: var(--bg-deep);
+      color: var(--text-main);
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    #sim-banner {
+      display: none;
+      background: #b91c1c;
+      color: #fff;
+      text-align: center;
+      font-weight: 700;
+      letter-spacing: 1px;
+      padding: 8px 16px;
+      font-size: 0.9rem;
+      border-bottom: 2px solid #fca5a5;
+    }
+
+    #toast-banner {
+      position: fixed;
+      top: 64px;
+      right: 20px;
+      z-index: 999;
+      display: none;
+      background: linear-gradient(135deg, #0f766e, #0ea5e9);
+      color: #fff;
+      padding: 12px 18px;
+      border-radius: 8px;
+      border: 1px solid #67e8f9;
+      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+      font-weight: 600;
+    }
+
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 18px;
+      background: var(--bg-panel);
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand h1 {
+      font-size: 1.15rem;
+      color: var(--accent-cyan);
+      letter-spacing: 0.6px;
+    }
+
+    .brand span {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .status-strip {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .badge {
+      padding: 5px 10px;
+      border-radius: 999px;
+      font-size: 0.78rem;
+      font-weight: 700;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+    }
+
+    .badge.disconnected {
+      background: rgba(239, 68, 68, 0.18);
+      border-color: var(--accent-red);
+      color: #fca5a5;
+    }
+
+    .badge.connected {
+      background: rgba(34, 197, 94, 0.18);
+      border-color: var(--accent-green);
+      color: #86efac;
+    }
+
+    .mission-controls {
+      display: flex;
+      gap: 8px;
+    }
+
+    button {
+      cursor: pointer;
+      border: 1px solid var(--border);
+      background: var(--bg-card);
+      color: var(--text-main);
+      padding: 7px 12px;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    button:hover { border-color: var(--accent-cyan); background: #183454; }
+    button.btn-start { background: #15803d; border-color: #22c55e; color: #fff; }
+    button.btn-start:hover { background: #16a34a; }
+    button.btn-cancel { background: #b91c1c; border-color: #ef4444; color: #fff; }
+    button.btn-cancel:hover { background: #dc2626; }
+    button.active { background: #0e7490; border-color: var(--accent-cyan); color: #fff; }
+
+    .grid-main {
+      display: grid;
+      grid-template-columns: 1.65fr 1fr;
+      gap: 12px;
+      padding: 12px;
+      flex: 1;
+    }
+
+    @media (max-width: 1120px) {
+      .grid-main { grid-template-columns: 1fr; }
+    }
+
+    .col { display: flex; flex-direction: column; gap: 12px; }
+
+    .panel {
+      background: var(--bg-panel);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .panel-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 6px;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+
+    .panel-title {
+      font-size: 0.88rem;
+      font-weight: 700;
+      color: var(--accent-cyan);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    .toolbar {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    #map-container {
+      position: relative;
+      width: 100%;
+      height: 430px;
+      background: #061322;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      overflow: hidden;
+    }
+
+    #tactical-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      cursor: crosshair;
+    }
+
+    #leaflet-map {
+      display: none;
+      width: 100%;
+      height: 100%;
+    }
+
+    .ruler-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 7px 10px;
+      font-size: 0.82rem;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .telemetry-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .telem-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px 10px;
+    }
+
+    .telem-label {
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      text-transform: uppercase;
+    }
+
+    .telem-value {
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--text-main);
+      margin-top: 2px;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .media-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    @media (max-width: 720px) {
+      .media-row { grid-template-columns: 1fr; }
+    }
+
+    .cam-box, .det-box {
+      background: #050d18;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      min-height: 185px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      overflow: hidden;
+      padding: 8px;
+    }
+
+    #detection-canvas {
+      width: 100%;
+      height: 150px;
+      display: block;
+      border-radius: 4px;
+      background: #081526;
+    }
+
+    .det-meta {
+      width: 100%;
+      font-size: 0.78rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 4px;
+    }
+
+    .det-meta strong { color: var(--text-main); }
+
+    .form-row {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    input[type="number"], input[type="text"] {
+      background: #081526;
+      border: 1px solid var(--border);
+      color: var(--text-main);
+      border-radius: 5px;
+      padding: 6px 8px;
+      font-size: 0.8rem;
+      width: 82px;
+    }
+
+    .wp-list {
+      max-height: 115px;
+      overflow-y: auto;
+      font-size: 0.78rem;
+      background: #081526;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 6px;
+    }
+
+    .wp-item {
+      display: flex;
+      justify-content: space-between;
+      padding: 3px 4px;
+      border-bottom: 1px solid rgba(30, 58, 95, 0.5);
+    }
+
+    .event-log {
+      max-height: 165px;
+      overflow-y: auto;
+      font-family: Consolas, monospace;
+      font-size: 0.76rem;
+      background: #050d18;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .event-item { color: #cbd5e1; }
+    .event-item .ev-time { color: var(--accent-cyan); margin-right: 6px; }
+    .event-item.ev-kare { color: #5eead4; font-weight: 700; }
+    .event-item.ev-tespit { color: #fca5a5; font-weight: 700; }
+  </style>
+</head>
+<body>
+  <div id="sim-banner">TEST / SİMÜLASYON MODU — GERÇEK ARAÇ VERİSİ DEĞİLDİR</div>
+  <div id="toast-banner"></div>
+
+  <header>
+    <div class="brand">
+      <div>
+        <h1>SUNGUR D — KOMUTA KONTROL YAZILIMI (GCS)</h1>
+        <span>TEKNOFEST 2027 İleri Kategori | Madde 7.2.3 Uyumlu</span>
+      </div>
+    </div>
+
+    <div class="status-strip">
+      <span id="conn-badge" class="badge disconnected">BAĞLANTI YOK / VERİ YOK</span>
+      <span id="state-badge" class="badge">DURUM: BEKLEMEDE</span>
+      <span id="timer-badge" class="badge">SÜRE: -- / 600s</span>
+      <div class="mission-controls">
+        <button class="btn-start" onclick="sendMissionCmd('start')">Görevi Başlat</button>
+        <button class="btn-cancel" onclick="sendMissionCmd('cancel')">Görevi İptal Et</button>
+      </div>
+    </div>
+  </header>
+
+  <main class="grid-main">
+    <!-- SOL KOLON: HARİTA + CETVEL + KAMERA & HEDEF TESPİT -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Taktik Görev Haritası (Kare 1 / Kare 2 / Separatör / Seyir İzi)</span>
+          <div class="toolbar">
+            <button id="btn-mode-ruler" onclick="setMapMode('ruler')">Mesafe Cetveli</button>
+            <button id="btn-mode-wp" onclick="setMapMode('waypoint')">Haritadan WP Ekle</button>
+            <button onclick="measureFinalToFinish()">Son Nokta ↔ Varış Ölç</button>
+            <button onclick="clearRuler()">Cetveli Temizle</button>
+            <button id="btn-leaflet-toggle" onclick="toggleLeafletMode()">Çevrimiçi Leaflet</button>
+          </div>
+        </div>
+
+        <div id="map-container">
+          <canvas id="tactical-canvas"></canvas>
+          <div id="leaflet-map"></div>
+        </div>
+
+        <div class="ruler-bar">
+          <span id="ruler-output">Mesafe Cetveli: Haritada 2 nokta seçin veya "Son Nokta ↔ Varış Ölç" butonuna basın.</span>
+          <span id="map-cursor-coords" style="color: var(--text-muted);">İmleç: --</span>
+        </div>
+      </section>
+
+      <div class="media-row">
+        <!-- AYRI CANLI KAMERA PANELİ -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Canlı Kamera Paneli</span>
+            <span id="cam-status" style="font-size: 0.75rem; color: var(--text-muted);">BAĞLANTI YOK / VERİ YOK</span>
+          </div>
+          <div class="cam-box" id="camera-panel">
+            <img id="live-cam-img" alt="Canlı Kamera" style="display:none; max-width:100%; max-height:170px; border-radius:4px;" />
+            <div id="live-cam-placeholder" style="text-align:center; color: var(--text-muted); font-size:0.82rem;">
+              BAĞLANTI YOK / VERİ YOK<br />Canlı su altı kamera akışı bekleniyor
+            </div>
+          </div>
+        </section>
+
+        <!-- AYRI HEDEF TESPİT GÖSTERİMİ PANELİ -->
+        <section class="panel">
+          <div class="panel-header">
+            <span class="panel-title">Hedef Tespit Gösterimi (+5 Tespit Kaydı)</span>
+            <span id="det-square-badge" class="badge">BEKLENİYOR</span>
+          </div>
+          <div class="det-box">
+            <canvas id="detection-canvas" width="320" height="160"></canvas>
+            <div class="det-meta">
+              <div>Kare: <strong id="det-square">--</strong></div>
+              <div>Zaman: <strong id="det-time">--</strong></div>
+              <div>Dünya X,Y: <strong id="det-coords">--</strong></div>
+              <div>Güven: <strong id="det-conf">--</strong></div>
+            </div>
+          </div>
+        </section>
+      </div>
+    </div>
+
+    <!-- SAĞ KOLON: CANLI TELEMETRİ + ROTA/VARIŞ + OLAY KAYDI -->
+    <div class="col">
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Canlı Telemetri Paneli</span>
+          <span id="last-rx" style="font-size:0.74rem; color: var(--text-muted);">Son Paket: --</span>
+        </div>
+        <div class="telemetry-grid">
+          <div class="telem-card">
+            <div class="telem-label">Konum (NED X / Y)</div>
+            <div class="telem-value" id="t-ned">BAĞLANTI YOK</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Konum (WGS84 Lat / Lon)</div>
+            <div class="telem-value" id="t-wgs84">BAĞLANTI YOK</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">İrtifa (Oto İrtifa)</div>
+            <div class="telem-value" id="t-alt">--</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Kerteriz (Oto Kerteriz)</div>
+            <div class="telem-value" id="t-hdg">--</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Derinlik</div>
+            <div class="telem-value" id="t-depth">--</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Hız (m/s)</div>
+            <div class="telem-value" id="t-speed">--</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">Batarya</div>
+            <div class="telem-value" id="t-batt">--</div>
+          </div>
+          <div class="telem-card">
+            <div class="telem-label">GPS Yüzeye Çıkış Sayacı</div>
+            <div class="telem-value" id="t-gps-surf">0/5 | 0.0s/60s</div>
+          </div>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Rota Noktaları (≥3 WP) & Hakem Varış Noktası</span>
+          <span id="wp-count-badge" class="badge">0 WP</span>
+        </div>
+
+        <div class="form-row">
+          <input type="text" id="wp-label" placeholder="WP-1" value="WP" style="width:68px;" />
+          <input type="number" step="0.1" id="wp-x" placeholder="X (m)" />
+          <input type="number" step="0.1" id="wp-y" placeholder="Y (m)" />
+          <button onclick="addWaypointFromForm()">WP Ekle</button>
+          <button onclick="clearWaypoints()">Temizle</button>
+        </div>
+
+        <div class="wp-list" id="wp-list">
+          <div style="color:var(--text-muted);">Henüz rota noktası eklenmedi (en az 3 nokta önerilir).</div>
+        </div>
+
+        <div class="form-row" style="border-top: 1px solid var(--border); padding-top:8px;">
+          <span style="font-size:0.78rem; color:var(--accent-amber); font-weight:700;">Hakem Varış:</span>
+          <input type="number" step="0.1" id="fp-x" placeholder="X (m)" value="35" />
+          <input type="number" step="0.1" id="fp-y" placeholder="Y (m)" value="5" />
+          <input type="number" step="0.0001" id="fp-lat" placeholder="Lat" value="41.0085" style="width:92px;" />
+          <input type="number" step="0.0001" id="fp-lon" placeholder="Lon" value="28.9788" style="width:92px;" />
+          <button onclick="saveFinishPoint()">Varışı Kaydet</button>
+        </div>
+      </section>
+
+      <section class="panel">
+        <div class="panel-header">
+          <span class="panel-title">Kare Giriş Bildirimi (+5) & Olay Kaydı</span>
+          <span id="kare-notif-badge" class="badge">0/2 Kare</span>
+        </div>
+        <div class="event-log" id="event-log">
+          <div class="event-item"><span class="ev-time">[SİSTEM]</span>Yer Kontrol İstasyonu hazır. Araç bağlantısı bekleniyor.</div>
+        </div>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    let gcsState = null;
+    let mapMode = "ruler";
+    let rulerPoints = [];
+    let localWaypoints = [];
+    let seenSquareEntries = new Set();
+    let leafletEnabled = false;
+    let leafletMap = null;
+
+    const canvas = document.getElementById("tactical-canvas");
+    const ctx = canvas.getContext("2d");
+
+    function resizeCanvas() {
+      const rect = canvas.parentElement.getBoundingClientRect();
+      canvas.width = Math.max(300, Math.floor(rect.width));
+      canvas.height = Math.max(300, Math.floor(rect.height));
+      drawMap();
+    }
+    window.addEventListener("resize", resizeCanvas);
+
+    function setMapMode(mode) {
+      mapMode = mode;
+      document.getElementById("btn-mode-ruler").classList.toggle("active", mode === "ruler");
+      document.getElementById("btn-mode-wp").classList.toggle("active", mode === "waypoint");
+    }
+
+    function getBounds() {
+      const b = (gcsState && gcsState.field_bounds) || { x_min: 0, x_max: 50, y_min: 0, y_max: 30, separator_margin_m: 1.0 };
+      return b;
+    }
+
+    function worldToCanvas(wx, wy) {
+      const b = getBounds();
+      const pad = 34;
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+      const sx = w / Math.max(1, b.x_max - b.x_min);
+      const sy = h / Math.max(1, b.y_max - b.y_min);
+      const scale = Math.min(sx, sy);
+      const offsetX = pad + (w - (b.x_max - b.x_min) * scale) / 2;
+      const offsetY = pad + (h - (b.y_max - b.y_min) * scale) / 2;
+      return {
+        cx: offsetX + (wx - b.x_min) * scale,
+        cy: canvas.height - (offsetY + (wy - b.y_min) * scale),
+        scale
+      };
+    }
+
+    function canvasToWorld(cx, cy) {
+      const b = getBounds();
+      const pad = 34;
+      const w = canvas.width - pad * 2;
+      const h = canvas.height - pad * 2;
+      const sx = w / Math.max(1, b.x_max - b.x_min);
+      const sy = h / Math.max(1, b.y_max - b.y_min);
+      const scale = Math.min(sx, sy);
+      const offsetX = pad + (w - (b.x_max - b.x_min) * scale) / 2;
+      const offsetY = pad + (h - (b.y_max - b.y_min) * scale) / 2;
+      const wx = b.x_min + (cx - offsetX) / scale;
+      const wy = b.y_min + ((canvas.height - cy) - offsetY) / scale;
+      return { x: Number(wx.toFixed(2)), y: Number(wy.toFixed(2)) };
+    }
+
+    canvas.addEventListener("mousemove", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const pt = canvasToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      document.getElementById("map-cursor-coords").textContent = `İmleç: X=${pt.x}m, Y=${pt.y}m`;
+    });
+
+    canvas.addEventListener("click", (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const pt = canvasToWorld(e.clientX - rect.left, e.clientY - rect.top);
+      if (mapMode === "ruler") {
+        if (rulerPoints.length >= 2) rulerPoints = [];
+        rulerPoints.push(pt);
+        updateRulerText();
+        drawMap();
+      } else if (mapMode === "waypoint") {
+        localWaypoints.push({ id: localWaypoints.length + 1, label: `WP-${localWaypoints.length + 1}`, x: pt.x, y: pt.y });
+        syncWaypointsToServer();
+      }
+    });
+
+    function updateRulerText() {
+      const el = document.getElementById("ruler-output");
+      if (rulerPoints.length === 0) {
+        el.textContent = 'Mesafe Cetveli: Haritada 2 nokta seçin veya "Son Nokta ↔ Varış Ölç" butonuna basın.';
+      } else if (rulerPoints.length === 1) {
+        el.textContent = `Cetvel P1: (${rulerPoints[0].x}m, ${rulerPoints[0].y}m) — 2. noktayı seçin...`;
+      } else {
+        const dx = rulerPoints[1].x - rulerPoints[0].x;
+        const dy = rulerPoints[1].y - rulerPoints[0].y;
+        const dist = Math.hypot(dx, dy).toFixed(2);
+        el.innerHTML = `Mesafe Cetveli: <strong>${dist} m</strong> | P1(${rulerPoints[0].x}, ${rulerPoints[0].y}) ↔ P2(${rulerPoints[1].x}, ${rulerPoints[1].y})`;
+      }
+    }
+
+    function clearRuler() {
+      rulerPoints = [];
+      updateRulerText();
+      drawMap();
+    }
+
+    function measureFinalToFinish() {
+      if (!gcsState || !gcsState.final_point || !gcsState.finish_point) {
+        document.getElementById("ruler-output").textContent = "Son Nokta verisi henüz yok (araç bağlantısı gerekli).";
+        return;
+      }
+      rulerPoints = [
+        { x: Number(gcsState.final_point.x), y: Number(gcsState.final_point.y) },
+        { x: Number(gcsState.finish_point.x), y: Number(gcsState.finish_point.y) }
+      ];
+      updateRulerText();
+      drawMap();
+    }
+
+    function drawMap() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      const b = getBounds();
+      const topLeft = worldToCanvas(b.x_min, b.y_max);
+      const botRight = worldToCanvas(b.x_max, b.y_min);
+      const scale = topLeft.scale;
+
+      // Grid
+      ctx.strokeStyle = "rgba(30, 58, 95, 0.45)";
+      ctx.lineWidth = 1;
+      for (let gx = Math.ceil(b.x_min); gx <= b.x_max; gx += 5) {
+        const p1 = worldToCanvas(gx, b.y_min);
+        const p2 = worldToCanvas(gx, b.y_max);
+        ctx.beginPath(); ctx.moveTo(p1.cx, p1.cy); ctx.lineTo(p2.cx, p2.cy); ctx.stroke();
+      }
+      for (let gy = Math.ceil(b.y_min); gy <= b.y_max; gy += 5) {
+        const p1 = worldToCanvas(b.x_min, gy);
+        const p2 = worldToCanvas(b.x_max, gy);
+        ctx.beginPath(); ctx.moveTo(p1.cx, p1.cy); ctx.lineTo(p2.cx, p2.cy); ctx.stroke();
+      }
+
+      // Parkur dış sınırı ve Separatör güvenlik hattı
+      ctx.strokeStyle = "#38bdf8";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(topLeft.cx, topLeft.cy, botRight.cx - topLeft.cx, botRight.cy - topLeft.cy);
+
+      const m = b.separator_margin_m || 1.0;
+      const sepTL = worldToCanvas(b.x_min + m, b.y_max - m);
+      const sepBR = worldToCanvas(b.x_max - m, b.y_min + m);
+      ctx.save();
+      ctx.setLineDash([6, 4]);
+      ctx.strokeStyle = "#f59e0b";
+      ctx.lineWidth = 1.5;
+      ctx.strokeRect(sepTL.cx, sepTL.cy, sepBR.cx - sepTL.cx, sepBR.cy - sepTL.cy);
+      ctx.restore();
+
+      ctx.fillStyle = "#f59e0b";
+      ctx.font = "11px Segoe UI";
+      ctx.fillText("SEPARATÖR HATTI", sepTL.cx + 6, sepTL.cy + 14);
+
+      if (!gcsState) return;
+
+      // Kare 1 ve Kare 2
+      (gcsState.squares || []).forEach((sq) => {
+        const half = (sq.size_m || 4.0) / 2.0;
+        const tl = worldToCanvas(sq.center_x - half, sq.center_y + half);
+        const pxSize = (sq.size_m || 4.0) * scale;
+        ctx.fillStyle = "rgba(20, 184, 166, 0.22)";
+        ctx.strokeStyle = "#14b8a6";
+        ctx.lineWidth = 2;
+        ctx.fillRect(tl.cx, tl.cy, pxSize, pxSize);
+        ctx.strokeRect(tl.cx, tl.cy, pxSize, pxSize);
+        ctx.fillStyle = "#5eead4";
+        ctx.font = "bold 12px Segoe UI";
+        ctx.fillText(`${sq.name} (${sq.size_m || 4}x${sq.size_m || 4}m)`, tl.cx, tl.cy - 5);
+      });
+
+      // Başlangıç noktası
+      if (gcsState.start_point) {
+        const sp = worldToCanvas(gcsState.start_point.x, gcsState.start_point.y);
+        ctx.fillStyle = "#38bdf8";
+        ctx.beginPath(); ctx.arc(sp.cx, sp.cy, 6, 0, Math.PI * 2); ctx.fill();
+        ctx.fillText("BAŞLANGIÇ", sp.cx + 8, sp.cy + 4);
+      }
+
+      // Varış noktası + 4m kabul yarıçapı
+      if (gcsState.finish_point) {
+        const fp = gcsState.finish_point;
+        const p = worldToCanvas(fp.x, fp.y);
+        const rPx = (fp.radius_m || 4.0) * scale;
+        ctx.fillStyle = "rgba(34, 197, 94, 0.16)";
+        ctx.strokeStyle = "#22c55e";
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.cx, p.cy, rPx, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+        ctx.fillStyle = "#4ade80";
+        ctx.beginPath(); ctx.arc(p.cx, p.cy, 5, 0, Math.PI * 2); ctx.fill();
+        ctx.font = "bold 12px Segoe UI";
+        ctx.fillText(`VARIŞ (R=${fp.radius_m || 4}m)`, p.cx + 8, p.cy - 6);
+      }
+
+      // Rota Noktaları (Waypoints)
+      const wps = gcsState.waypoints && gcsState.waypoints.length ? gcsState.waypoints : localWaypoints;
+      if (wps.length > 0) {
+        ctx.save();
+        ctx.setLineDash([4, 4]);
+        ctx.strokeStyle = "#a78bfa";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        wps.forEach((wp, i) => {
+          const p = worldToCanvas(wp.x, wp.y);
+          if (i === 0) ctx.moveTo(p.cx, p.cy); else ctx.lineTo(p.cx, p.cy);
+        });
+        ctx.stroke();
+        ctx.restore();
+        wps.forEach((wp, i) => {
+          const p = worldToCanvas(wp.x, wp.y);
+          ctx.fillStyle = "#c4b5fd";
+          ctx.beginPath(); ctx.arc(p.cx, p.cy, 4.5, 0, Math.PI * 2); ctx.fill();
+          ctx.font = "11px Segoe UI";
+          ctx.fillText(wp.label || `WP-${i + 1}`, p.cx + 6, p.cy - 4);
+        });
+      }
+
+      // Seyir İzi (Trajectory)
+      const traj = gcsState.trajectory || [];
+      if (traj.length > 1) {
+        ctx.strokeStyle = "#22d3ee";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        traj.forEach((pt, idx) => {
+          const p = worldToCanvas(pt.x, pt.y);
+          if (idx === 0) ctx.moveTo(p.cx, p.cy); else ctx.lineTo(p.cx, p.cy);
+        });
+        ctx.stroke();
+      }
+
+      // Son Nokta işareti (belirgin)
+      if (gcsState.final_point) {
+        const lp = worldToCanvas(gcsState.final_point.x, gcsState.final_point.y);
+        ctx.strokeStyle = "#facc15";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.arc(lp.cx, lp.cy, 9, 0, Math.PI * 2); ctx.stroke();
+        ctx.fillStyle = "#facc15";
+        ctx.font = "bold 11px Segoe UI";
+        ctx.fillText(gcsState.trajectory_frozen ? "SON NOKTA (DONDURULDU)" : "SON NOKTA", lp.cx + 12, lp.cy + 14);
+      }
+
+      // AUV yönlü ikonu
+      if (gcsState.connected && gcsState.telemetry && gcsState.telemetry.nav) {
+        const nav = gcsState.telemetry.nav;
+        const ap = worldToCanvas(nav.x || 0, nav.y || 0);
+        const rad = -((nav.heading_deg || 0) * Math.PI) / 180;
+        ctx.save();
+        ctx.translate(ap.cx, ap.cy);
+        ctx.rotate(rad);
+        ctx.fillStyle = "#38bdf8";
+        ctx.strokeStyle = "#ffffff";
+        ctx.lineWidth = 1.5;
+        ctx.beginPath();
+        ctx.moveTo(12, 0);
+        ctx.lineTo(-8, -7);
+        ctx.lineTo(-4, 0);
+        ctx.lineTo(-8, 7);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      // Tespit edilen hedef — Kırmızı Elmas (Diamond) İşareti
+      if (gcsState.detection && gcsState.detection.world_x !== undefined) {
+        const dp = worldToCanvas(gcsState.detection.world_x, gcsState.detection.world_y);
+        ctx.fillStyle = "#ef4444";
+        ctx.strokeStyle = "#fecaca";
+        ctx.lineWidth = 2;
+        ctx.beginPath();
+        ctx.moveTo(dp.cx, dp.cy - 9);
+        ctx.lineTo(dp.cx + 9, dp.cy);
+        ctx.lineTo(dp.cx, dp.cy + 9);
+        ctx.lineTo(dp.cx - 9, dp.cy);
+        ctx.closePath();
+        ctx.fill();
+        ctx.stroke();
+        ctx.fillStyle = "#fca5a5";
+        ctx.font = "bold 11px Segoe UI";
+        ctx.fillText(`HEDEF (${gcsState.detection.square || "?"})`, dp.cx + 12, dp.cy - 8);
+      }
+
+      // Mesafe Cetveli çizimi
+      if (rulerPoints.length > 0) {
+        ctx.strokeStyle = "#fb7185";
+        ctx.fillStyle = "#fb7185";
+        ctx.lineWidth = 2;
+        const p1 = worldToCanvas(rulerPoints[0].x, rulerPoints[0].y);
+        ctx.beginPath(); ctx.arc(p1.cx, p1.cy, 5, 0, Math.PI * 2); ctx.fill();
+        if (rulerPoints.length === 2) {
+          const p2 = worldToCanvas(rulerPoints[1].x, rulerPoints[1].y);
+          ctx.beginPath(); ctx.arc(p2.cx, p2.cy, 5, 0, Math.PI * 2); ctx.fill();
+          ctx.save();
+          ctx.setLineDash([5, 3]);
+          ctx.beginPath(); ctx.moveTo(p1.cx, p1.cy); ctx.lineTo(p2.cx, p2.cy); ctx.stroke();
+          ctx.restore();
+          const dist = Math.hypot(rulerPoints[1].x - rulerPoints[0].x, rulerPoints[1].y - rulerPoints[0].y).toFixed(2);
+          ctx.fillStyle = "#fff";
+          ctx.font = "bold 12px Segoe UI";
+          ctx.fillText(`${dist} m`, (p1.cx + p2.cx) / 2 + 6, (p1.cy + p2.cy) / 2 - 6);
+        }
+      }
+    }
+
+    function drawDetectionCard(det) {
+      const dCanvas = document.getElementById("detection-canvas");
+      const dCtx = dCanvas.getContext("2d");
+      dCtx.clearRect(0, 0, dCanvas.width, dCanvas.height);
+
+      if (!det) {
+        dCtx.fillStyle = "#64748b";
+        dCtx.font = "12px Segoe UI";
+        dCtx.fillText("Hedef tespit kaydı bekleniyor...", 70, 82);
+        document.getElementById("det-square-badge").textContent = "BEKLENİYOR";
+        document.getElementById("det-square").textContent = "--";
+        document.getElementById("det-time").textContent = "--";
+        document.getElementById("det-coords").textContent = "--";
+        document.getElementById("det-conf").textContent = "--";
+        return;
+      }
+
+      // Su altı arka plan ve bounding box çizimi
+      dCtx.fillStyle = "#0a2239";
+      dCtx.fillRect(0, 0, dCanvas.width, dCanvas.height);
+      const bbox = det.bbox || [110, 45, 210, 125];
+      const scaleX = dCanvas.width / 640;
+      const scaleY = dCanvas.height / 480;
+      const bx = bbox[0] * scaleX;
+      const by = bbox[1] * scaleY;
+      const bw = Math.max(24, (bbox[2] - bbox[0]) * scaleX);
+      const bh = Math.max(24, (bbox[3] - bbox[1]) * scaleY);
+
+      dCtx.strokeStyle = "#ef4444";
+      dCtx.lineWidth = 2.5;
+      dCtx.strokeRect(bx, by, bw, bh);
+      dCtx.fillStyle = "rgba(239, 68, 68, 0.25)";
+      dCtx.fillRect(bx, by, bw, bh);
+      dCtx.fillStyle = "#fecaca";
+      dCtx.font = "bold 11px Segoe UI";
+      dCtx.fillText(`HEDEF | ${det.square || "?"}`, bx, Math.max(14, by - 4));
+
+      document.getElementById("det-square-badge").textContent = `KİLİTLİ: ${det.square || "?"}`;
+      document.getElementById("det-square").textContent = det.square || "--";
+      document.getElementById("det-time").textContent = det.timestamp_s !== undefined ? `t=${det.timestamp_s}s` : "--";
+      document.getElementById("det-coords").textContent = `${det.world_x ?? "--"}m, ${det.world_y ?? "--"}m`;
+      document.getElementById("det-conf").textContent = det.confidence !== undefined ? `%${Math.round(det.confidence * 100)}` : "--";
+    }
+
+    function showToast(msg) {
+      const el = document.getElementById("toast-banner");
+      el.textContent = msg;
+      el.style.display = "block";
+      setTimeout(() => { el.style.display = "none"; }, 5000);
+    }
+
+    function renderWaypointsList(wps) {
+      const box = document.getElementById("wp-list");
+      document.getElementById("wp-count-badge").textContent = `${wps.length} WP`;
+      if (!wps.length) {
+        box.innerHTML = '<div style="color:var(--text-muted);">Henüz rota noktası eklenmedi (en az 3 nokta önerilir).</div>';
+        return;
+      }
+      box.innerHTML = wps.map((wp, idx) =>
+        `<div class="wp-item"><span><strong>${wp.label || "WP-" + (idx + 1)}</strong></span><span>X=${wp.x}m, Y=${wp.y}m</span></div>`
+      ).join("");
+    }
+
+    async function syncWaypointsToServer() {
+      await fetch("/api/waypoints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ waypoints: localWaypoints })
+      });
+      renderWaypointsList(localWaypoints);
+      pollState();
+    }
+
+    function addWaypointFromForm() {
+      const x = parseFloat(document.getElementById("wp-x").value);
+      const y = parseFloat(document.getElementById("wp-y").value);
+      if (Number.isNaN(x) || Number.isNaN(y)) return;
+      const lbl = document.getElementById("wp-label").value.trim() || `WP-${localWaypoints.length + 1}`;
+      localWaypoints.push({ id: localWaypoints.length + 1, label: lbl, x, y });
+      document.getElementById("wp-x").value = "";
+      document.getElementById("wp-y").value = "";
+      syncWaypointsToServer();
+    }
+
+    function clearWaypoints() {
+      localWaypoints = [];
+      syncWaypointsToServer();
+    }
+
+    async function saveFinishPoint() {
+      const fp = {
+        x: parseFloat(document.getElementById("fp-x").value) || 0,
+        y: parseFloat(document.getElementById("fp-y").value) || 0,
+        lat: parseFloat(document.getElementById("fp-lat").value) || 0,
+        lon: parseFloat(document.getElementById("fp-lon").value) || 0,
+        radius_m: 4.0
+      };
+      await fetch("/api/waypoints", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ finish_point: fp })
+      });
+      showToast(`Hakem Varış Noktası güncellendi: (${fp.x}m, ${fp.y}m)`);
+      pollState();
+    }
+
+    async function sendMissionCmd(action) {
+      await fetch(`/api/mission/${action}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: "{}" });
+      showToast(action === "start" ? "Görevi Başlat komutu gönderildi." : "Görevi İptal Et komutu gönderildi.");
+      pollState();
+    }
+
+    function toggleLeafletMode() {
+      leafletEnabled = !leafletEnabled;
+      document.getElementById("btn-leaflet-toggle").classList.toggle("active", leafletEnabled);
+      const lDiv = document.getElementById("leaflet-map");
+      if (leafletEnabled) {
+        if (typeof L === "undefined") {
+          showToast("Çevrimdışı ortam: Yerel Taktik Harita aktif (Leaflet CDN erişilemedi).");
+          leafletEnabled = false;
+          document.getElementById("btn-leaflet-toggle").classList.remove("active");
+          return;
+        }
+        canvas.style.display = "none";
+        lDiv.style.display = "block";
+        if (!leafletMap) {
+          leafletMap = L.map("leaflet-map").setView([41.0083, 28.9786], 18);
+          L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png").addTo(leafletMap);
+        }
+      } else {
+        lDiv.style.display = "none";
+        canvas.style.display = "block";
+        resizeCanvas();
+      }
+    }
+
+    function updateUI(data) {
+      gcsState = data;
+      document.getElementById("sim-banner").style.display = data.demo_replay ? "block" : "none";
+
+      const connBadge = document.getElementById("conn-badge");
+      connBadge.textContent = data.connection_label || (data.connected ? "BAĞLI" : "BAĞLANTI YOK / VERİ YOK");
+      connBadge.className = "badge " + (data.connected ? "connected" : "disconnected");
+      document.getElementById("state-badge").textContent = `DURUM: ${data.mission_state || "BEKLEMEDE"}`;
+      document.getElementById("last-rx").textContent = `Son Paket: ${data.last_telemetry_iso || "--"}`;
+
+      if (data.connected && data.telemetry) {
+        const t = data.telemetry;
+        const nav = t.nav || t;
+        const elapsed = t.elapsed_s !== undefined ? t.elapsed_s : "--";
+        document.getElementById("timer-badge").textContent = `SÜRE: ${elapsed}s / 600s`;
+        document.getElementById("t-ned").textContent = `${Number(nav.x || 0).toFixed(2)}m, ${Number(nav.y || 0).toFixed(2)}m`;
+        document.getElementById("t-wgs84").textContent = `${Number(nav.lat || 0).toFixed(6)}, ${Number(nav.lon || 0).toFixed(6)}`;
+        document.getElementById("t-alt").textContent = `${Number(nav.altitude_m || 0).toFixed(2)} m`;
+        document.getElementById("t-hdg").textContent = `${Number(nav.heading_deg || 0).toFixed(1)}°`;
+        document.getElementById("t-depth").textContent = `${Number(nav.depth_m || 0).toFixed(2)} m`;
+        const spd = Math.hypot(Number(nav.vx || 0), Number(nav.vy || 0));
+        document.getElementById("t-speed").textContent = `${spd.toFixed(2)} m/s`;
+        document.getElementById("t-batt").textContent = t.battery_pct !== undefined ? `%${Number(t.battery_pct).toFixed(0)}` : "--";
+        const gps = t.gps_surface || { count: 0, max_count: 5, time_s: 0, max_time_s: 60 };
+        document.getElementById("t-gps-surf").textContent = `${gps.count}/${gps.max_count} | ${Number(gps.time_s).toFixed(1)}s/${gps.max_time_s}s`;
+      } else {
+        document.getElementById("timer-badge").textContent = "SÜRE: -- / 600s";
+        document.getElementById("t-ned").textContent = "BAĞLANTI YOK / VERİ YOK";
+        document.getElementById("t-wgs84").textContent = "BAĞLANTI YOK / VERİ YOK";
+        document.getElementById("t-alt").textContent = "--";
+        document.getElementById("t-hdg").textContent = "--";
+        document.getElementById("t-depth").textContent = "--";
+        document.getElementById("t-speed").textContent = "--";
+        document.getElementById("t-batt").textContent = "--";
+      }
+
+      // Kamera paneli
+      const cam = data.camera || {};
+      document.getElementById("cam-status").textContent = cam.status || "BAĞLANTI YOK / VERİ YOK";
+      const camImg = document.getElementById("live-cam-img");
+      const camPh = document.getElementById("live-cam-placeholder");
+      if (cam.frame_b64) {
+        camImg.src = `data:image/jpeg;base64,${cam.frame_b64}`;
+        camImg.style.display = "block";
+        camPh.style.display = "none";
+      } else {
+        camImg.style.display = "none";
+        camPh.style.display = "block";
+      }
+
+      // Hedef tespit paneli
+      drawDetectionCard(data.detection);
+
+      // Rota listesi
+      if (data.waypoints && data.waypoints.length) {
+        localWaypoints = data.waypoints;
+        renderWaypointsList(data.waypoints);
+      }
+
+      // Kare giriş bildirimleri (+5)
+      const sqNotifs = data.square_entry_notifications || [];
+      document.getElementById("kare-notif-badge").textContent = `${sqNotifs.length}/2 Kare`;
+      sqNotifs.forEach((ev) => {
+        const key = `${ev.square}-${ev.entry_time_s}`;
+        if (!seenSquareEntries.has(key)) {
+          seenSquareEntries.add(key);
+          showToast(`Kare Giriş Bildirimi (+5): ${ev.square} alanına girildi (t=${ev.entry_time_s}s)`);
+        }
+      });
+
+      // Olay kaydı
+      const logBox = document.getElementById("event-log");
+      if (data.event_log && data.event_log.length) {
+        logBox.innerHTML = data.event_log.slice().reverse().map((ev) => {
+          let cls = "event-item";
+          if (ev.type === "KARE_GIRIS_BILDIRIMI") cls += " ev-kare";
+          if (ev.type === "TESPIT_KAYDI") cls += " ev-tespit";
+          return `<div class="${cls}"><span class="ev-time">[${ev.time}]</span>${ev.message}</div>`;
+        }).join("");
+      }
+
+      drawMap();
+    }
+
+    async function pollState() {
+      try {
+        const res = await fetch("/api/state", { cache: "no-store" });
+        if (res.ok) {
+          const data = await res.json();
+          updateUI(data);
+        }
+      } catch (_err) {
+        // Sunucu erişilemiyorsa sessizce tekrar dene
+      }
+    }
+
+    setMapMode("ruler");
+    resizeCanvas();
+    pollState();
+    setInterval(pollState, 1000);
+  </script>
+</body>
+</html>

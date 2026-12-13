@@ -1,15 +1,56 @@
-system:
-  chassis: "Titan-X1 Akrilik Gövde"
-  power: "4S LiPo 5000mAh"
+# SUNGUR D - TEKNOFEST 2027 İnsansız Su Altı Sistemleri Yarışması (İleri Kategori)
+# Donanım Teknik Özellikleri
+
+vehicle_name: "SUNGUR D"
+competition: "TEKNOFEST_2027"
+category: "ileri"
+environment: "sea_coastal"
+
+depth_rating_m: 20.0
+max_dimension_cm: 120.0
+weight_kg: 14.5  # Şartname sınırı <= 25 kg
+hydraulics: false
+
+power:
+  type: "onboard_battery"
+  chemistry: "4S LiPo 10000mAh"
+  max_voltage_dc: 16.8
+  spec_limit_dc: 50.0
+
+estop:
+  location: "vehicle"
+  type: "magnetic_mechanical"
+
+tether:
+  required: true
+  mode: "telemetry_only"
+  min_length_m: 50.0
+
+compute:
+  autonomy_computer: "T3 Gemstone O1 / NVIDIA Jetson Orin Nano"
+  control_board: "STM32 / Pixhawk 6C"
 
 thrusters:
-  layout: "6-eksenli-vektorel"  # 6-dof-vectorized
+  layout: "6-eksenli-vektorel"
   count: 6
   model: "BlueRobotics T200"
 
 sensors:
-  imu: "BNO055"
-  depth: "Bar30"
+  imu_magnetometer: "BNO055"
+  altitude: "BlueRobotics Ping2 Altimeter / DVL"
+  depth: "Bar30 MS5837-30BA"
+  gnss:
+    model: "u-blox M10 GNSS"
+    mounting: "vehicle"
+    max_surfacings: 5
+    max_total_surface_s: 60
   cameras:
-    front: "Raspberry Pi Kamera V2"
-    bottom: "USB Yüksek Çözünürlüklü Kam"
+    bottom: "Sony IMX219 1080p"
+    front: "USB HD Kamera"
+  lighting:
+    model: "BlueRobotics Lumen"
+    count: 2
+
+auto_functions:
+  auto_altitude: true
+  auto_heading: true
